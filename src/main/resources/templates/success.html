@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>欢迎进入</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+</head>
+<body>
+<div class="container">
+    <h1>✅ 欢迎进入！请选择要播放的视频</h1>
+    <div class="player-wrap">
+        <video id="player" controls preload="metadata" width="720"></video>
+        <div class="playlist-wrap">
+            <h3>播放列表</h3>
+            <ul id="playlist" class="playlist"></ul>
+            <p id="playlist-empty" style="display:none;">未找到可播放视频，请将 .mp4 文件放入 /static/videos/ 目录</p>
+            <div style="margin-top:12px;">
+                <button id="shutdownBtn" style="background-color:#d32f2f;">停止服务</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function () {
+        const player = document.getElementById('player');
+        const playlistEl = document.getElementById('playlist');
+        const emptyEl = document.getElementById('playlist-empty');
+        let currentIndex = -1;
+
+        function setActive(index) {
+            const items = playlistEl.querySelectorAll('li');
+            items.forEach((li, i) => li.classList.toggle('active', i === index));
+            currentIndex = index;
+        }
+
+        function loadAndPlay(url, index) {
+            player.src = url;
+            setActive(index);
+            player.play();
+        }
+
+        fetch('/api/videos')
+            .then(resp => resp.json())
+            .then(list => {
+                if (!list || list.length === 0) {
+                    emptyEl.style.display = 'block';
+                    return;
+                }
+                list.forEach((item, idx) => {
+                    const li = document.createElement('li');
+                    li.textContent = item.name || item.url;
+                    li.title = item.url;
+                    li.addEventListener('click', () => loadAndPlay(item.url, idx));
+                    playlistEl.appendChild(li);
+                });
+                // 默认加载第一个视频但不自动播放
+                player.src = list[0].url;
+                setActive(0);
+            })
+            .catch(err => {
+                console.error('加载视频列表失败', err);
+                emptyEl.style.display = 'block';
+            });
+
+        const shutdownBtn = document.getElementById('shutdownBtn');
+        shutdownBtn.addEventListener('click', () => {
+            if (!confirm('确定要停止服务并退出吗？')) return;
+            fetch('/api/shutdown', { method: 'POST' })
+                .then(() => {
+                    alert('服务已停止。您可以关闭窗口。');
+                })
+                .catch(err => {
+                    alert('停止服务失败：' + err);
+                });
+        });
+    })();
+</script>
+</body>
+</html>

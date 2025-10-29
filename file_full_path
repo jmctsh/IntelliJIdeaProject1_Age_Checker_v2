@@ -1,0 +1,32 @@
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>年龄验证</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const dateInput = document.getElementById('birthday');
+            dateInput.addEventListener('input', function(e) {
+                // Ensure the date format is yyyy-mm-dd
+                const value = e.target.value;
+                if (value.length === 4 && !value.includes('-')) {
+                    e.target.value = value + '-';
+                } else if (value.length === 7 && value.split('-').length === 2) {
+                    e.target.value = value + '-';
+                }
+            });
+        });
+    </script>
+</head>
+<body>
+<div class="container">
+    <h1>欢迎访问！</h1>
+    <form action="/check-age" method="post">
+        <label for="birthday">请输入您的生日：</label>
+        <input type="date" id="birthday" name="birthday" required>
+        <button type="submit">提交</button>
+    </form>
+</div>
+</body>
+</html>

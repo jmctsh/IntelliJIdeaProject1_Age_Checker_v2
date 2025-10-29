@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>年龄验证</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+</head>
+<body>
+<div class="container">
+    <h1>欢迎访问！</h1>
+    <form action="/check-age" method="post" id="ageForm" novalidate>
+        <label for="birthday">请输入您的生日（满18岁方可进入）：</label>
+        <input type="date" id="birthday" name="birthday" required aria-required="true" placeholder="yyyy-MM-dd">
+        <p id="error" class="error" aria-live="polite"></p>
+        <button type="submit">提交</button>
+    </form>
+</div>
+
+<script>
+    (function () {
+        const birthdayInput = document.getElementById('birthday');
+        const errorEl = document.getElementById('error');
+        const form = document.getElementById('ageForm');
+
+        // 设置日期范围：最早1900-01-01，最晚今天
+        const todayStr = new Date().toISOString().split('T')[0];
+        birthdayInput.max = todayStr;
+        birthdayInput.min = '1900-01-01';
+
+        function validate() {
+            errorEl.textContent = '';
+            if (!birthdayInput.value) {
+                errorEl.textContent = '请输入生日';
+                return false;
+            }
+            const bd = new Date(birthdayInput.value);
+            const now = new Date();
+            if (bd > now) {
+                errorEl.textContent = '生日不能晚于今天';
+                return false;
+            }
+            // 简单年龄计算用于即时提示（仍由服务端最终判定）
+            let age = now.getFullYear() - bd.getFullYear();
+            const m = now.getMonth() - bd.getMonth();
+            if (m < 0 || (m === 0 && now.getDate() < bd.getDate())) age--;
+            if (age < 18) {
+                errorEl.textContent = '提示：未满18岁将会被拒绝访问';
+            }
+            return true;
+        }
+
+        birthdayInput.addEventListener('change', validate);
+        form.addEventListener('submit', function (e) {
+            if (!validate()) {
+                e.preventDefault();
+            }
+        });
+    })();
+</script>
+</body>
+</html>
